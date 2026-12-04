@@ -4,13 +4,15 @@ import { Pin } from "../../../shared/components/Pin";
 import { PlayerTable } from "../../../shared/components/PlayerTable";
 import { useTranslation } from "../../../shared/hooks/useTranslation";
 import { cssVars } from "../../../shared/lib/cssVars";
+import type { CardArrival } from "../../../shared/shared.types";
 import { isSlotPlayable } from "../lib/turnView";
-import type { BoardMotion, BoardVars, SeatPlacement, TurnView } from "../table.types";
+import type { BoardVars, SeatPlacement, TurnView } from "../table.types";
 
 type SeatTableProps = {
   seat: SkyjoPublicSeat;
   placement: SeatPlacement;
-  board: { vars: BoardVars; motion: BoardMotion };
+  // Animation data: starting points as CSS variables, and how cards arrive right now.
+  board: { vars: BoardVars; arrival: CardArrival };
   turn: TurnView | null;
   onSlotClick: (slotIndex: number) => void;
 };
@@ -41,7 +43,7 @@ export function SeatTable({ seat, placement, board, turn, onSlotClick }: SeatTab
             cards={seat.board}
             size={size}
             label={label}
-            motion={board.motion}
+            arrival={board.arrival}
             isSlotPlayable={canPlaySlot}
             onSlotClick={onSlotClick}
           />

@@ -1,3 +1,4 @@
+import type { SkyjoSnapshot } from "@ft/contracts";
 import type { TranslationKey, TranslationValues } from "../../shared/i18n/translations";
 
 export type Point = { x: number; y: number };
@@ -20,19 +21,25 @@ export type TableLayout = {
   featuredScale: number;
 };
 
-// For one board: the way from its middle to the deck and to the hand, and the seat's rank
+// For one board: the way from its middle to the deck and to the card last held, and the seat's rank
 // in the deal. Passed to the style sheets as CSS variables.
 export type BoardVars = {
   "deal-x": string;
   "deal-y": string;
-  "hand-x": string;
-  "hand-y": string;
+  "held-x": string;
+  "held-y": string;
   "deal-seat": number;
   "deal-seats": number;
 };
 
-// How cards that appear on the boards right now arrive.
-export type BoardMotion = "deal" | "place" | null;
+// The two last states of the match before its current phase.
+export type MatchHistory = {
+  previousMatch: SkyjoSnapshot | null;
+  olderMatch: SkyjoSnapshot | null;
+};
+
+// The slot a player just put a card on.
+export type PlacedSlot = { playerId: string; slotIndex: number };
 
 export type EllipseRadii = { x: number; bottom: number; top: number; topLimit: number };
 

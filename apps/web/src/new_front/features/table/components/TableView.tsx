@@ -5,8 +5,9 @@ import { cssVars } from "../../../shared/lib/cssVars";
 import { useTableLayout } from "../hooks/useTableLayout";
 import { useTurn } from "../hooks/useTurn";
 import { usePreviousMatch } from "../hooks/usePreviousMatch";
-import { boardMotion } from "../lib/boardMotion";
 import { boardVars } from "../lib/boardVars";
+import { heldOrigin } from "../lib/heldOrigin";
+import { boardArrival, findPlacedSlot } from "../lib/placedSlot";
 import { ScoreHud } from "./ScoreHud";
 import { SeatTable } from "./SeatTable";
 import "../table.css";
@@ -20,14 +21,16 @@ type TableViewProps = {
 export function TableView({ match, children }: TableViewProps) {
   const { seats, layout } = useTableLayout(match);
   const { turn, sendCommand } = useTurn(match);
-  const { previousMatch } = usePreviousMatch(match);
+  const history = usePreviousMatch(match);
 
   const viewerId = match.you?.playerId ?? null;
-  const motion = boardMotion(match.public.phase, previousMatch?.public.phase ?? null);
+  const placed = findPlacedSlot(match, history);
+  const held = heldOrigin(history, viewerId, layout.featuredScale);
   const placedSeats = layout.seats.flatMap((placement, index) => {
     const seat = seats.find(candidate => candidate.playerId === placement.playerId);
-    const vars = boardVars(placement, layout, index);
-    return seat ? [{ seat, placement, vars }] : [];
+    const vars = boardVars(placement, { layout, seatIndex: index, held });
+    const arrival = boardArrival(match, placed, placement.playerId);
+    return seat ? [{ seat, placement, board: { vars, arrival } }] : [];
   });
 
   function handleSlotClick(slotIndex: number) {
@@ -37,12 +40,12 @@ export function TableView({ match, children }: TableViewProps) {
 
   return (
     <>
-      {placedSeats.map(({ seat, placement, vars }) => (
+      {placedSeats.map(({ seat, placement, board }) => (
         <SeatTable
           key={seat.playerId}
           seat={seat}
           placement={placement}
-          board={{ vars, motion }}
+          board={board}
           turn={seat.playerId === viewerId ? turn : null}
           onSlotClick={handleSlotClick}
         />

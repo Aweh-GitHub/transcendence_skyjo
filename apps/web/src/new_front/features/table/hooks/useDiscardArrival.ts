@@ -14,11 +14,12 @@ type DiscardArrival = {
 
 const STILL: DiscardArrival = { arrivalKey: "still", className: undefined, style: undefined };
 
-// How the top card of the discard arrives: from the hand, from a board, or not at all.
+// How the top card of the discard arrives: from where it was held, from a board, or not at all.
 export function useDiscardArrival(match: SkyjoSnapshot): DiscardArrival {
-  const { previousMatch } = usePreviousMatch(match);
+  const history = usePreviousMatch(match);
+  const { previousMatch } = history;
   const { layout } = useTableLayout(match);
-  const origin = discardOrigin(match, previousMatch, layout);
+  const origin = discardOrigin(match, history, layout);
 
   if (!origin || !previousMatch) return STILL;
 

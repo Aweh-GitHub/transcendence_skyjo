@@ -3,12 +3,12 @@ import {
   BOARD_COLUMNS,
   CARD_GAP_PX,
   CARD_HEIGHT_RATIO,
-  HAND_OFFSET_X_PX,
-  HAND_OFFSET_Y_PX,
   MY_CARD_WIDTH_PX,
   OPPONENT_CARD_WIDTH_PX,
 } from "../table.constants";
-import type { Point, SeatPlacement, TableLayout } from "../table.types";
+import type { MatchHistory, Point, SeatPlacement, TableLayout } from "../table.types";
+import { heldOrigin } from "./heldOrigin";
+import { findPlacedSlot } from "./placedSlot";
 
 // Middle of a slot, in pixels from the middle of its board.
 function slotOffset(slotIndex: number, seat: SeatPlacement): Point {
@@ -21,34 +21,26 @@ function slotOffset(slotIndex: number, seat: SeatPlacement): Point {
   return { x: (column - middleColumn) * stepX, y: (row - 1) * stepY };
 }
 
-// The slot whose card was replaced between the two snapshots, or -1.
-function changedSlot(before: SkyjoSnapshot, after: SkyjoSnapshot, playerId: string): number {
-  const oldBoard = before.public.seats.find(seat => seat.playerId === playerId)?.board ?? [];
-  const newBoard = after.public.seats.find(seat => seat.playerId === playerId)?.board ?? [];
-  return newBoard.findIndex((card, index) => {
-    const old = oldBoard[index];
-    return old?.kind !== card.kind || old.value !== card.value;
-  });
-}
-
 // Where the card now on top of the discard comes from, in pixels from the discard pile:
-// the hand if it was thrown away, the slot it left if it was swapped. Null if it did not move.
+// where it was held if it was thrown away, the slot it left if it was swapped.
+// Null if it did not move.
 export function discardOrigin(
   match: SkyjoSnapshot,
-  previousMatch: SkyjoSnapshot | null,
+  history: MatchHistory,
   layout: TableLayout,
 ): Point | null {
+  const { previousMatch } = history;
   const before = previousMatch?.public.phase;
   if (before?.kind !== "turn" || before.step !== "resolve-draw" || !previousMatch) return null;
   const now = match.public.phase;
   if (now.kind === "turn" && now.step === "reveal") {
-    const scale = layout.featuredScale;
-    return { x: Math.round(HAND_OFFSET_X_PX * scale), y: Math.round(HAND_OFFSET_Y_PX * scale) };
+    return heldOrigin(history, match.you?.playerId ?? null, layout.featuredScale);
   }
   const seat = layout.seats.find(placed => placed.playerId === before.playerId);
   if (!seat) return null;
-  const slotIndex = changedSlot(previousMatch, match, before.playerId);
-  const slot = slotIndex >= 0 ? slotOffset(slotIndex, seat) : { x: 0, y: 0 };
+  // The card it replaced left from the slot the new one was placed on.
+  const placed = findPlacedSlot(match, history);
+  const slot = placed ? slotOffset(placed.slotIndex, seat) : { x: 0, y: 0 };
   return {
     x: Math.round(seat.table.x + slot.x),
     y: Math.round(seat.table.y + slot.y - layout.centerY),
