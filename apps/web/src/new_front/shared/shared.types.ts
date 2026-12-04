@@ -1,0 +1,12 @@
+import type { SkyjoPublicCard } from "@ft/contracts";
+
+export type StageSize = { width: number; height: number };
+
+// What a card slot can show: a board card, the back of the deck, or an empty pile.
+export type CardFace = SkyjoPublicCard | { kind: "back" } | { kind: "empty" };
+export type CardSize = "mine" | "opponent" | "pile" | "held";
+
+export type PinLayer = "field" | "table" | "cards" | "heads" | "center" | "hud";
+export type PinMotion = { durationS: number; easing: "linear" | "ease-in-out" };
+
+export type IconName = "close" | "back" | "copy" | "leave" | "warning" | "refresh";

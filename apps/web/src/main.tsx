@@ -13,6 +13,13 @@ import { Profile } from "./front/pages/Profile";
 import { LanguageProvider } from "./context/LanguageContext";
 import { LanguageSelector } from "./front/components/LanguageSelector";
 
+// ╔══════════════════════════════════════════════════════════════════╗
+// ║  NEW_FRONT ENTRY POINT (1/2) — import of the new front           ║
+// ║  Everything else about the new front lives in src/new_front/     ║
+// ╚══════════════════════════════════════════════════════════════════╝
+import { App as NewFrontApp, NEW_FRONT_PATH } from "./new_front";
+// ══════════════════════ END NEW_FRONT (1/2) ══════════════════════════
+
 
 //find root element in html file
 const element = document.getElementById("root");
@@ -60,6 +67,12 @@ switch (currentPath) {
         page = <App />;
         break;
 }
+
+// ╔══════════════════════════════════════════════════════════════════╗
+// ║  NEW_FRONT ENTRY POINT (2/2) — every URL under /new shows it     ║
+// ╚══════════════════════════════════════════════════════════════════╝
+if (currentPath === NEW_FRONT_PATH || currentPath.startsWith(`${NEW_FRONT_PATH}/`)) page = <NewFrontApp />;
+// ══════════════════════ END NEW_FRONT (2/2) ══════════════════════════
 
 // Display the selected page
 createRoot(element).render(
