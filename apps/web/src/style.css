@@ -1,0 +1,72 @@
+@import "tailwindcss/theme";
+@import "tailwindcss/utilities";
+/* The reference prototype uses a deliberately plain, responsive layout. */
+body {
+  margin: 0;
+  font: 15px/1.5 system-ui, sans-serif;
+  background: #f6f6f6;
+  color: #474747;
+}
+
+.page {
+  max-width: 500px;
+  margin: 28px auto;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #bbb;
+}
+
+h1 { margin-top: 0; }
+section { border-top: 1px solid #ddd; padding-top: 12px; }
+
+input, select, button { font: inherit; padding: 4px 8px; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+.players { padding-left: 24px; }
+.players li { margin-bottom: 8px; }
+.players li button { margin-left: 12px; }
+.connection { font-size: 13px; color: #555; }
+.hint { color: #666; font-size: 13px; }
+.error { color: #a00; border: 1px solid #d88; background: #fff0f0; padding: 8px; }
+
+@media (max-width: 720px) {
+  .page { margin: 8px; }
+}
+.page { max-width: 760px; }
+.board { display: grid; grid-template-columns: repeat(4, minmax(0, 70px)); gap: 5px; }
+.card { min-height: 45px; font-weight: bold; }
+.card.face-down {
+    display: inline-block;
+    background: #bbb;
+    color: #222;
+}
+.card.revealed { background: #e3f1da; color: #222; }
+.card.removed { background: transparent; border: 1px dashed #bbb; }
+.card:disabled { opacity: .8; }
+.card:not(:disabled) { outline: 2px solid #285b93; }
+.board-section { margin-bottom: 16px; }
+.piles { margin: 12px 0; }
+table { border-collapse: collapse; max-width: 100%; }
+th, td { border: 1px solid #bbb; padding: 4px; }
+
+.page nav { margin-bottom: 12px; }
+.lobby-form { display: grid; gap: 10px; max-width: 24rem; margin-bottom: 18px; }
+.lobby-form label { display: grid; gap: 3px; }
+.lobby-form button { justify-self: start; }
+.room-list { padding-left: 20px; }
+.room-list li { margin: 8px 0; overflow-wrap: anywhere; }
+.room-list span { display: block; color: #555; }
+.invitation { margin-bottom: 16px; }
+.invitation input { width: min(95%, 32rem); }
+
+.avatar { object-fit: contain; vertical-align: middle; }
+.avatar-options { display: flex; flex-wrap: wrap; gap: 12px; }
+.app-layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-content {
+  flex: 1;
+}

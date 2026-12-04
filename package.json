@@ -1,0 +1,30 @@
+{
+  "name": "skyjo-prototype",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0",
+    "npm": ">=10.0.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build:contracts": "npm run build -w @ft/contracts",
+    "dev": "npm run tls:dev && npm run build:contracts && npm run db:generate && concurrently -k -n server,web \"npm run dev -w @ft/server\" \"npm run dev -w @ft/web\"",
+    "build": "npm run build:contracts && npm run db:generate && npm run build -w @ft/server && npm run build -w @ft/web",
+    "typecheck": "npm run build:contracts && npm run db:generate && npm run typecheck -w @ft/server && npm run typecheck -w @ft/web",
+    "db:generate": "npm run db:generate -w @ft/server",
+    "db:migrate": "npm run db:migrate -w @ft/server",
+    "db:up": "docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --wait db",
+    "db:setup": "npm run db:up && npm run db:migrate",
+    "tls:dev": "sh docker/ensure-tls.sh"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.30",
+    "concurrently": "^9.2.0",
+    "typescript": "^5.9.2"
+  }
+}

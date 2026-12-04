@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Historical tables retained for existing installations. Live lobbies use LobbyService.
+enum RoomVisibility {
+  public
+  private
+}
+
+model Room {
+  id            String         @id @default(dbgenerated("(gen_random_uuid())::text"))
+  code          String         @unique @db.VarChar(8)
+  name          String         @db.VarChar(60)
+  visibility    RoomVisibility @default(public)
+  passwordHash  String?
+  createdAt     DateTime       @default(now())
+  revision      Int            @default(0)
+  adminPlayerId String?
+  players       Player[]
+}
+
+// A player is one guest's membership in one room.
+model Player {
+  id          String   @id @default(uuid())
+  roomId      String
+  room        Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  username    String
+  usernameKey String
+  tokenHash   String   @unique
+  joinedAt    DateTime @default(now())
+
+  @@unique([roomId, usernameKey])
+  @@index([roomId, joinedAt])
+}
+
+enum AvatarId {
+  panda
+  fox
+  bluePanda
+  frog
+  monkey
+  pigeon
+  pinkPanda
+}
+
+model Account {
+  id           String              @id @default(uuid()) @db.Uuid
+  email        String              @unique @db.Citext
+  passwordHash String
+  username     String              @unique @db.Citext
+  avatarId     AvatarId            @default(panda)
+  xp           Int                 @default(0)
+  sessions     AccountSession[]
+  matchResults MatchPlayerResult[]
+}
+
+model AccountSession {
+  tokenHash String   @id @db.Char(64)
+  accountId String   @db.Uuid
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  expiresAt DateTime @db.Timestamptz(3)
+
+  @@index([accountId])
+  @@index([expiresAt])
+}
+
+model MatchResult {
+  id         String              @id @db.Uuid
+  finishedAt DateTime            @default(now()) @db.Timestamptz(3)
+  players    MatchPlayerResult[]
+}
+
+model MatchPlayerResult {
+  id        String   @id @default(uuid()) @db.Uuid
+  matchId   String   @db.Uuid
+  accountId String   @db.Uuid
+  score     Int
+  rank      Int
+  xpAwarded Int
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  match   MatchResult @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  account Account     @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, accountId])
+  @@index([accountId, createdAt])
+}
